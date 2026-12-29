@@ -68,19 +68,6 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 
-.browser-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  margin-bottom: 10px;
-}
-
-.brand-lockup { display: flex; min-width: 0; align-items: center; gap: 8px; }
-.brand-lockup > div { min-width: 0; }
-.brand-lockup strong { display: block; font-size: var(--heading); font-weight: 820; letter-spacing: -0.035em; line-height: 1.1; }
-.brand-lockup > div > span { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: .6875rem; font-weight: 620; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-
 .brand-mark {
   display: block;
   width: 56px;
@@ -88,24 +75,7 @@ img { display: block; max-width: 100%; }
   flex: 0 0 auto;
   object-fit: contain;
 }
-.brand-mark--small { width: 38px; height: 38px; }
 .brand-mark--large { width: 98px; height: 98px; }
-
-.sharing-pill {
-  display: inline-flex;
-  min-height: 25px;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 5px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 253, 247, 0.72);
-  color: var(--muted);
-  font-size: .6875rem;
-  font-weight: 750;
-}
-.sharing-pill > span { color: #4f8757; font-size: 7px; }
 
 .status-banner {
   display: flex;
@@ -440,9 +410,6 @@ img { display: block; max-width: 100%; }
 
   ::selection { background: #edc9ed; color: var(--ink); }
   .app-shell { background: linear-gradient(155deg, var(--paper), #f7effd 55%, var(--paper)); }
-  .brand-lockup strong { color: var(--accent-deep); }
-  .sharing-pill { border-color: var(--line); background: #f6edfb; color: var(--accent-deep); }
-  .sharing-pill > span { color: #4c816c; }
 
   .status-banner { border-color: var(--line); background: #f7ebfc; color: var(--muted); font-weight: 600; }
   .status-banner--offline { border-color: #edd393; background: #fff0cc; color: #775117; }
@@ -536,7 +503,6 @@ img { display: block; max-width: 100%; }
     padding: max(9px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
   .note-browser > :not(.browser-footer, .new-note-fab) { grid-column: 1 / -1; }
-  .browser-header { margin-bottom: 6px; }
   .notes-list { overflow: visible; }
   .browser-footer { padding: 0 10px 0 0; }
   .new-note-fab { position: static; margin-top: 4px; }
@@ -551,8 +517,6 @@ img { display: block; max-width: 100%; }
   :root { --inset: 10px; --thumb: 54px; }
   .note-card { padding: 9px 10px 9px 12px; }
   .note-card:has(.note-card__photos) { column-gap: 8px; }
-  .sharing-pill { padding-inline: 7px; }
-  .brand-lockup > div > span { display: none; }
   .editor-header { padding-inline: 5px; }
   .filter-row button { padding-inline: 10px; }
   .paper-sheet { padding-inline: 14px; }

@@ -94,8 +94,8 @@ function readConnection() {
   return navigator.onLine;
 }
 
-function BrandMark({ size = "medium" }: { size?: "small" | "medium" | "large" }) {
-  const pixels = size === "small" ? 48 : size === "large" ? 144 : 80;
+function BrandMark({ size = "medium" }: { size?: "medium" | "large" }) {
+  const pixels = size === "large" ? 144 : 80;
   return (
     <img
       className={`brand-mark brand-mark--${size}`}
@@ -475,15 +475,6 @@ export function PikaNoteApp() {
   return (
     <main className={`app-shell${selectedId ? " has-editor" : ""}`}>
       <aside className="note-browser" aria-label="Notes">
-        <header className="browser-header">
-          <div className="brand-lockup">
-            <BrandMark size="small" />
-            <div><strong>Pika Note</strong><span>Keep a thought. Find it fast.</span></div>
-          </div>
-          <span className="sharing-pill"><span aria-hidden="true">●</span> Public</span>
-        </header>
-
-        <div className="status-banner">Shared notebook — anyone with the link can view, edit, and delete notes and photos.</div>
         {!online ? <div className="status-banner status-banner--offline">You’re offline. Open notes stay here; changes sync when you reconnect.</div> : null}
         {loadError ? <div className="status-banner status-banner--error">{loadError}<button onClick={() => void loadNotes()}>Retry</button></div> : null}
 
