@@ -1,5 +1,5 @@
-const CACHE = "pika-note-shell-v3";
-const OFFLINE_ASSETS = ["/offline.html", "/icon-192.png?v=2", "/icon-512.png?v=2"];
+const CACHE = "pika-note-shell-v4";
+const OFFLINE_ASSETS = ["/offline.html", "/icon-192.png?v=2", "/icon-512.png?v=2", "/fonts/dm-sans-latin-wght-normal.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(OFFLINE_ASSETS)));
@@ -8,7 +8,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))),
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("pika-note-shell-") && key !== CACHE).map((key) => caches.delete(key)))),
   );
   self.clients.claim();
 });

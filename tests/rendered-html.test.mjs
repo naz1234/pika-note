@@ -78,26 +78,49 @@ test("the mobile palette keeps text and primary controls readable", async () => 
   }
 });
 
-test("the offline screen and its artwork load from cache without caching API data", async () => {
+test("the offline screen, artwork and font are installed together without caching API data", async () => {
   const [source, offline] = await Promise.all([
     readFile(new URL("../public/sw.js", import.meta.url), "utf8"),
     readFile(new URL("../public/offline.html", import.meta.url), "utf8"),
   ]);
   const handlers = new Map();
-  const cache = new Map([
-    ["/offline.html", offline],
-    ["/icon-192.png?v=2", await readFile(new URL("../public/icon-192.png", import.meta.url))],
-  ]);
+  const cache = new Map();
+  const removed = [];
+  let currentCache;
   runInNewContext(source, {
     URL,
-    self: { location: { origin: "https://pika-note.example" }, addEventListener: (event, handler) => handlers.set(event, handler) },
+    self: {
+      location: { origin: "https://pika-note.example" },
+      addEventListener: (event, handler) => handlers.set(event, handler),
+      skipWaiting() {},
+      clients: { claim() {} },
+    },
     fetch: async () => { throw new Error("Offline"); },
-    caches: { match: async (request) => {
-      const url = new URL(typeof request === "string" ? request : request.url, "https://pika-note.example");
-      const body = cache.get(`${url.pathname}${url.search}`);
-      return body === undefined ? undefined : new Response(body);
-    } },
+    caches: {
+      async open(name) {
+        currentCache = name;
+        return {
+          async addAll(paths) {
+            for (const path of paths) {
+              assert.ok(path.startsWith("/") && !path.startsWith("/api/"));
+              cache.set(path, await readFile(new URL(`../dist/client${path}`, import.meta.url)));
+            }
+          },
+        };
+      },
+      keys: async () => ["pika-note-shell-v3", currentCache, "unrelated-cache"],
+      delete: async (key) => removed.push(key),
+      match: async (request) => {
+        const url = new URL(typeof request === "string" ? request : request.url, "https://pika-note.example");
+        const body = cache.get(`${url.pathname}${url.search}`);
+        return body === undefined ? undefined : new Response(body);
+      },
+    },
   });
+  const fire = (event) => new Promise((waitUntil) => handlers.get(event)({ waitUntil }));
+  await fire("install");
+  await fire("activate");
+  assert.deepEqual(removed, ["pika-note-shell-v3"]);
   const fetchEvent = (path, mode) => {
     let response;
     handlers.get("fetch")({
@@ -108,7 +131,12 @@ test("the offline screen and its artwork load from cache without caching API dat
   };
   const page = await fetchEvent("/", "navigate");
   const html = await page.text();
+  assert.equal(html, offline);
   assert.match(html, /You’re offline/);
+  const font = html.match(/url\("([^"]+\.woff2)"\)/)?.[1];
+  assert.ok(font, "offline screen uses the bundled font");
+  const fontResponse = await fetchEvent(font, "cors");
+  assert.equal(Buffer.from(await fontResponse.arrayBuffer()).subarray(0, 4).toString(), "wOF2");
   const icon = html.match(/<img\b[^>]*src="([^"]+)"/)?.[1];
   assert.ok(icon, "offline screen references the app artwork");
   const image = await fetchEvent(icon, "no-cors");

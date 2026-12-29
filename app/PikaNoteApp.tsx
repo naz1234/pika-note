@@ -489,7 +489,10 @@ export function PikaNoteApp() {
 
         <div className="search-wrap">
           <label className="sr-only" htmlFor="note-search">Find a thought</label>
-          <span className="search-icon" aria-hidden="true">⌕</span>
+          <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7" />
+            <path d="m16 16 5 5" />
+          </svg>
           <input id="note-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a thought…" autoComplete="off" />
           {search ? <button className="clear-search" onClick={() => setSearch("")} aria-label="Clear search">×</button> : null}
         </div>
