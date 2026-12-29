@@ -69,18 +69,17 @@ test("the deployed notebook is public, shared, and persistent", { timeout: 60_00
     const page = await alice("/");
     assert.equal(page.status, 200);
     const html = await page.text();
-    assert.match(html, /Shared notebook/);
-    for (const [container, size, src, pixels] of [
-      ["brand-lockup", "small", "/icon-192.png?v=2", 48],
-      ["editor-welcome", "large", "/icon-512.png?v=2", 144],
-    ]) {
-      const region = html.split(`class="${container}"`)[1]?.split("</div>")[0] ?? "";
-      const brandImage = region.match(/<img\b[^>]*>/)?.[0] ?? "";
-      assert.ok(brandImage.includes(`class="brand-mark brand-mark--${size}"`), `${container} uses the artwork`);
-      assert.ok(brandImage.includes(`src="${src}"`), `${container} uses the installed app icon`);
-      assert.ok(brandImage.includes(`width="${pixels}"`) && brandImage.includes(`height="${pixels}"`), `${container} reserves a square image area`);
-      assert.ok(brandImage.includes('alt=""') && brandImage.includes('aria-hidden="true"'), `${container} does not repeat adjacent branding to screen readers`);
-    }
+    const browser = html.match(/<aside\b[^>]*class="note-browser"[^>]*>([\s\S]*?)<\/aside>/)?.[1] ?? "";
+    assert.match(browser, /^\s*<div class="search-wrap">/, "The notes list starts with search");
+    assert.match(browser, /<input\b[^>]*id="note-search"[^>]*>/);
+    assert.match(browser, /<nav\b[^>]*aria-label="Note filters"/);
+    assert.doesNotMatch(browser, /browser-header|brand-lockup|sharing-pill|Shared notebook/);
+    const welcome = html.split('class="editor-welcome"')[1]?.split("</div>")[0] ?? "";
+    const brandImage = welcome.match(/<img\b[^>]*>/)?.[0] ?? "";
+    assert.ok(brandImage.includes('class="brand-mark brand-mark--large"'));
+    assert.ok(brandImage.includes('src="/icon-512.png?v=2"'), "The welcome screen retains the app icon");
+    assert.ok(brandImage.includes('width="144"') && brandImage.includes('height="144"'));
+    assert.ok(brandImage.includes('alt=""') && brandImage.includes('aria-hidden="true"'));
     assert.doesNotMatch(html, /welcome-stack|>✦</);
     const metaTags = html.match(/<meta\b[^>]*>/g) ?? [];
     for (const [media, color] of [["(max-width: 799px)", "#fff5fb"], ["(min-width: 800px)", "#f7f3e8"]]) {

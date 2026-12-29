@@ -15,11 +15,12 @@ test("the production build contains the Pika Note product shell", async () => {
   ]);
 
   assert.match(bundle, /Pika Note/i);
-  assert.match(bundle, /Keep a thought\. Find it fast\./i);
+  assert.doesNotMatch(bundle, /browser-header|sharing-pill|Keep a thought\. Find it fast\./i);
   assert.match(bundle, /Find a thought/i);
   assert.match(bundle, /Cloud synced/i);
-  assert.match(bundle, /Shared notebook/);
-  assert.match(bundle, /anyone with the link can view, edit, and delete notes and photos/);
+  assert.doesNotMatch(bundle, /Shared notebook|anyone with the link can view, edit, and delete notes and photos/);
+  assert.match(bundle, /status-banner--offline/);
+  assert.match(bundle, /status-banner--error/);
   assert.doesNotMatch(bundle, /Private by design|ACCESS_REQUIRED|TEAM_DOMAIN|POLICY_AUD/);
   assert.match(layout, /Pika Note — Your notes, wherever you are/i);
   assert.match(manifest, /display:\s*"standalone"/i);
